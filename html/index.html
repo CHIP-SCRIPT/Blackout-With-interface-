@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Grid Tablet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #tablet-container {
+            display: none;
+            width: 600px;
+            max-height: 80vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .tablet-header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #a93226;
+        }
+
+        .tablet-header h1 {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            font-size: 12px;
+            color: #ff4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        #status-text {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #95a5a6;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #3498db;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-value.critical {
+            color: #e74c3c;
+        }
+
+        .progress-container {
+            padding: 0 20px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+
+        .progress-text {
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            min-width: 45px;
+        }
+
+        .boxes-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+
+        .boxes-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .boxes-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .boxes-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .boxes-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .box-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .box-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .box-item.fixed {
+            background: rgba(39, 174, 96, 0.1);
+            border-color: rgba(39, 174, 96, 0.3);
+        }
+
+        .box-info {
+            flex: 1;
+        }
+
+        .box-zone {
+            color: #3498db;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .box-coords {
+            color: #95a5a6;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .box-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.broken {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .status-badge.fixed {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .btn-waypoint {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-waypoint:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+            transform: scale(1.05);
+        }
+
+        .btn-waypoint:active {
+            transform: scale(0.95);
+        }
+
+        .btn-waypoint:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            color: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .tablet-footer {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-close:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: scale(1.05);
+        }
+
+        .btn-close:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div id="tablet-container">
+        <div class="tablet-header">
+            <h1>⚡ POWER GRID CONTROL</h1>
+            <div class="status-bar">
+                <span class="status-indicator">●</span>
+                <span id="status-text">GRID FAILURE</span>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">Total Boxes</div>
+                <div class="stat-value" id="total-boxes">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Repaired</div>
+                <div class="stat-value" id="fixed-boxes">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Remaining</div>
+                <div class="stat-value critical" id="remaining-boxes">0</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <span class="progress-text" id="progress-text">0%</span>
+        </div>
+
+        <div class="boxes-list" id="boxes-list">
+        
+        </div>
+
+        <div class="tablet-footer">
+            <button class="btn-close" onclick="closeTablet()">CLOSE [ESC]</button>
+        </div>
+    </div>
+
+    <script>
+        let tabletData = null;
+
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            
+            if (data.action === 'openTablet') {
+                openTablet(data);
+            } else if (data.action === 'closeTablet') {
+                closeTabletUI();
+            } else if (data.action === 'updateTablet') {
+           
+                if (tabletData) {
+                    updateStats(data);
+                    renderBoxes(data.boxes);
+                }
+            }
+        });
+
+        function openTablet(data) {
+            tabletData = data;
+            const container = document.getElementById('tablet-container');
+            container.style.display = 'block';
+            
+            updateStats(data);
+            renderBoxes(data.boxes);
+        }
+
+        function closeTabletUI() {
+            const container = document.getElementById('tablet-container');
+            container.style.display = 'none';
+            tabletData = null;
+        }
+
+        function updateStats(data) {
+            const totalBoxes = data.totalBoxes || 0;
+            const fixedBoxes = data.fixedBoxes || 0;
+            const remainingBoxes = totalBoxes - fixedBoxes;
+            const progress = totalBoxes > 0 ? Math.round((fixedBoxes / totalBoxes) * 100) : 0;
+            
+            document.getElementById('total-boxes').textContent = totalBoxes;
+            document.getElementById('fixed-boxes').textContent = fixedBoxes;
+            document.getElementById('remaining-boxes').textContent = remainingBoxes;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = progress + '%';
+        }
+
+        function renderBoxes(boxes) {
+            const boxesList = document.getElementById('boxes-list');
+            boxesList.innerHTML = '';
+            
+            boxes.forEach(box => {
+                const boxItem = document.createElement('div');
+                boxItem.className = 'box-item' + (box.fixed ? ' fixed' : '');
+                
+                boxItem.innerHTML = `
+                    <div class="box-info">
+                        <div class="box-zone">📍 ${box.zone}</div>
+                        <div class="box-coords">X: ${box.coords.x} | Y: ${box.coords.y} | Z: ${box.coords.z}</div>
+                    </div>
+                    <div class="box-status">
+                        <span class="status-badge ${box.fixed ? 'fixed' : 'broken'}">
+                            ${box.fixed ? '✓ Fixed' : '⚠ Broken'}
+                        </span>
+                        <button class="btn-waypoint" onclick="setWaypoint(${box.id})" ${box.fixed ? 'disabled' : ''}>
+                            ${box.fixed ? 'Fixed' : 'Waypoint'}
+                        </button>
+                    </div>
+                `;
+                
+                boxesList.appendChild(boxItem);
+            });
+        }
+
+        function setWaypoint(boxId) {
+            console.log('Setting waypoint for box:', boxId);
+            fetch(`https://${GetParentResourceName()}/setWaypoint`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ boxId: boxId })
+            }).then(resp => resp.json()).then(resp => console.log('Waypoint response:', resp));
+        }
+
+        function closeTablet() {
+            console.log('Closing tablet via button');
+            fetch(`https://${GetParentResourceName()}/closeTablet`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({})
+            }).then(resp => resp.json()).then(resp => console.log('Close response:', resp));
+        }
+
+        
+        document.addEventListener('keydown', (event) => {
+            console.log('Key pressed:', event.key, event.keyCode);
+            if (event.key === 'Escape' || event.keyCode === 27) {
+                console.log('ESC pressed, closing tablet');
+                closeTablet();
+            }
+        });
+
+        
+        document.addEventListener('contextmenu', (event) => {
+            event.preventDefault();
+            return false;
+        });
+
+        function GetParentResourceName() {
+            if (window.GetParentResourceName) {
+                return window.GetParentResourceName();
+            }
+            
+            let url = window.location.href;
+            let match = url.match(/https?:\/\/(.*?)\//);
+            if (match) {
+                return match[1];
+            }
+            return 'mb_powerbox';
+        }
+    </script>
+</body>
+</html>
